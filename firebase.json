@@ -14,6 +14,19 @@
       ],
       "headers": [
         {
+          "source": "/ads.txt",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=3600"
+            }
+          ]
+        },
+        {
           "source": "/llms.txt",
           "headers": [
             {
@@ -128,6 +141,10 @@
           "source": "/sitemap.xml",
           "function": "publishedSitemapXml",
           "region": "us-central1"
+        },
+        {
+          "source": "/ads.txt",
+          "destination": "/ads.txt"
         },
         {
           "source": "/llms.txt",

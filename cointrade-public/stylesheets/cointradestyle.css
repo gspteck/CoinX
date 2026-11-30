@@ -144,7 +144,7 @@ h1 {
 }
 
 .phone {
-  justify-self: end;
+  justify-self: center;
   width: min(280px, 100%);
   border-radius: 28px;
   border: 1px solid var(--line);
@@ -247,6 +247,7 @@ h2 {
 .benefit.reverse img { order: -1; }
 
 .benefit img {
+  justify-self: center;
   width: 100%;
   border-radius: 22px;
   border: 1px solid var(--line);
@@ -340,7 +341,7 @@ h2 {
   }
 
   .proof .stats > div { border-right: 0; border-bottom: 1px solid var(--line); }
-  .phone, .benefit img { justify-self: start; width: min(260px, 80%); }
+  .phone, .benefit img { justify-self: center; width: min(260px, 80%); }
   .header-links a.quiet { display: none; }
   .close { padding: 32px 22px; }
 }

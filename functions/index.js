@@ -14,7 +14,7 @@ const { bumpIndexEpoch, createEpochReader } = require("./index-epoch");
 // === Published content configuration (multi-tenant: one Firebase project, N sites) ===
 // Each site is a separate brand/domain with its own Firestore collection and media prefix.
 // The webhook can disambiguate which site a publish targets via payload.site
-// ("coindrop"|"coinx"|"swappr"), falling back to request-host detection, then to
+// ("coindrop"|"coinx"|"swappr"|"cointrade"), falling back to request-host detection, then to
 // DEFAULT_SITE (coindrop) for backward compat.
 const SITES = {
   coindrop: {
@@ -72,6 +72,22 @@ const SITES = {
     },
     altHosts: ["swapprapp.web.app", "swapprapp.firebaseapp.com"],
   },
+  cointrade: {
+    key: "cointrade",
+    // Landing that answers even when cointrade.website is not connected.
+    baseUrl: "https://cointradeapp.web.app",
+    collection: "cointradePages",
+    canonicalHosts: [
+      "cointradeapp.web.app",
+      "cointradeapp.firebaseapp.com",
+      "cointrade.website",
+      "www.cointrade.website",
+    ],
+    mediaPrefix: "cointrade-media",
+    richAdsSiteId: "",
+    name: "CoinTrade",
+    altHosts: ["cointradeapp.web.app", "cointradeapp.firebaseapp.com"],
+  },
 };
 const DEFAULT_SITE = SITES.coindrop;
 
@@ -86,27 +102,43 @@ const AUTHOR_PAGES = {
 // The root path for the "landing" of published content on the dedicated site.
 const PUBLISHED_LANDING = "/";
 
-function getRequestHost(req) {
-  const forwarded = (req.get("x-forwarded-host") || "").split(",")[0].trim();
-  const raw = forwarded || req.get("host") || "";
-  return raw.toLowerCase().replace(/:\d+$/, "");
-}
-
-function siteApexName(host) {
+function siteForHost(host) {
   if (!host) return null;
-  const apex = host.replace(/^www\./, "").trim();
+  const normalized = String(host).toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  const apex = normalized.replace(/^www\./, "");
   for (const key of Object.keys(SITES)) {
-    if (SITES[key].canonicalHosts.includes(apex)) return key;
+    const hosts = []
+      .concat(SITES[key].canonicalHosts || [])
+      .concat(SITES[key].altHosts || []);
+    if (hosts.includes(normalized) || hosts.includes(apex)) return SITES[key];
   }
   return null;
 }
 
-function getSiteForRequest(req) {
-  const key = siteApexName(getRequestHost(req));
-  return (key && SITES[key]) || DEFAULT_SITE;
+function getRequestHost(req) {
+  const values = [
+    req.get("x-fh-requested-host"),
+    req.get("x-forwarded-host"),
+    req.get("host"),
+  ];
+  const hosts = [];
+  for (const value of values) {
+    for (const part of String(value || "").split(",")) {
+      const host = part.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+      if (host && !hosts.includes(host)) hosts.push(host);
+    }
+  }
+  for (const host of hosts) {
+    if (siteForHost(host)) return host;
+  }
+  return hosts[0] || "";
 }
 
-/** Resolve the site a webhook payload targets (payload.site: "coindrop"|"coinx"|"swappr"). */
+function getSiteForRequest(req) {
+  return siteForHost(getRequestHost(req)) || DEFAULT_SITE;
+}
+
+/** Resolve the site a webhook payload targets (payload.site: "coindrop"|"coinx"|"swappr"|"cointrade"). */
 function siteFromPayload(payload) {
   if (!payload || typeof payload !== "object") return null;
   const key = payload.site;
@@ -135,7 +167,7 @@ const AGENT_ANALYTICS = {
   admin,
   getSecret: () => contentengineSecret.value(),
   timeoutMs: 2500,
-  sites: [{"site": "coinx.gspteck.com", "hosts": ["coinx.gspteck.com", "coinx-c08b6.web.app", "coinx-c08b6.firebaseapp.com"]}, {"site": "coindrop.website", "hosts": ["coindrop.website", "www.coindrop.website", "coindropapp.web.app", "coindropapp.firebaseapp.com"]}, {"site": "swappr.website", "hosts": ["swappr.website", "www.swappr.website", "swapprapp.web.app", "swapprapp.firebaseapp.com"]}],
+  sites: [{"site": "coinx.gspteck.com", "hosts": ["coinx.gspteck.com", "coinx-c08b6.web.app", "coinx-c08b6.firebaseapp.com"]}, {"site": "coindrop.website", "hosts": ["coindrop.website", "www.coindrop.website", "coindropapp.web.app", "coindropapp.firebaseapp.com"]}, {"site": "swappr.website", "hosts": ["swappr.website", "www.swappr.website", "swapprapp.web.app", "swapprapp.firebaseapp.com"]}, {"site": "cointrade.website", "hosts": ["cointrade.website", "www.cointrade.website", "cointradeapp.web.app", "cointradeapp.firebaseapp.com"]}],
 };
 
 // === contentengine contract v3 helpers ===
@@ -244,7 +276,9 @@ ${items}
 /** Request host without port (prefers X-Forwarded-Host from Firebase Hosting). */
 function isCanonicalPublishedHost(host, site) {
   const s = site || DEFAULT_SITE;
-  return s.canonicalHosts.includes(host);
+  if (s.canonicalHosts.includes(host)) return true;
+  if (s.key === "cointrade" && (s.altHosts || []).includes(host)) return true;
+  return false;
 }
 
 /** Absolute canonical URL for a clean path (e.g. "/" or "/my-slug"). */
@@ -259,6 +293,12 @@ function publishedCanonicalUrl(cleanPath, site) {
 
 function redirectToPublishedCanonical(res, cleanPath, site) {
   const location = publishedCanonicalUrl(cleanPath, site);
+  // CoinTrade must not pin a redirect. A cached 301 previously sent this site to CoinDrop.
+  if (site && site.key === "cointrade") {
+    res.set("Cache-Control", "no-store");
+    res.redirect(302, location);
+    return;
+  }
   res.set("Cache-Control", "public, max-age=3600");
   res.redirect(301, location);
 }
@@ -654,6 +694,7 @@ const HOME_TEMPLATE_FILES = {
   coinx: "coinx-home.html",
   coindrop: "coindrop-home.html",
   swappr: "swappr-home.html",
+  cointrade: "cointrade-home.html",
 };
 const _homeTemplates = {};
 function getHomeTemplate(site) {

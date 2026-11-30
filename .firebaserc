@@ -13,6 +13,9 @@
         ],
         "swappr": [
           "swapprapp"
+        ],
+        "cointrade": [
+          "cointradeapp"
         ]
       }
     }

@@ -1416,7 +1416,10 @@ exports.servePublishedPage = onRequest(
         canonical: canonicalHref,
         publishedAt: page.publishedAt,
         updatedAt: page.updatedAt,
-        author: { type: "Organization", url: `${site.baseUrl}${AUTHOR_PAGES[site.key]}` },
+        // Sites without an editorial author page (CoinTrade) get no author url, never ".../undefined".
+        author: AUTHOR_PAGES[site.key]
+          ? { type: "Organization", url: `${site.baseUrl}${AUTHOR_PAGES[site.key]}` }
+          : { type: "Organization" },
         publisher: seo.GSPTECK_PUBLISHER,
       });
       const html = adsense.withAdSenseOnPostForSite(stripRichAdsFromHtml(enhanced), site, slug || p);

@@ -4,6 +4,7 @@ const admin = require("firebase-admin");
 const crypto = require("crypto");
 const express = require("express");
 const seo = require("./seo-extras");
+const notFoundPage = require("./not-found-page");
 const adsense = require("./adsense");
 
 admin.initializeApp();
@@ -847,6 +848,15 @@ function linkIntroPhrases(escapedIntro, links) {
   return out;
 }
 
+/** Branded HTML 404 (rule 77): real 404, noindex, post nav, newest posts from the article index. */
+function sendSiteNotFound(res, site) {
+  return notFoundPage.sendBrandedNotFound(
+    res,
+    { siteName: site.name, baseUrl: site.baseUrl, blogPath: BLOG_PATH, blogLabel: "All articles" },
+    () => getArticleIndex(site)
+  );
+}
+
 function buildBlogArchiveHtml(index, site) {
   const name = site.name || "Articles";
   const canonical = `${site.baseUrl}${BLOG_PATH}`;
@@ -1327,7 +1337,7 @@ exports.servePublishedPage = onRequest(
         redirectToPublishedCanonical(res, "/", site);
         return;
       }
-      seo.sendCachedNotFound(res, "Not found");
+      await sendSiteNotFound(res, site);
       return;
     }
 
@@ -1348,7 +1358,7 @@ exports.servePublishedPage = onRequest(
     try {
       const page = await getPublishedPage(slug, site.collection);
       if (!page || !page.html) {
-        seo.sendCachedNotFound(res, "Page not found");
+        await sendSiteNotFound(res, site);
         return;
       }
 

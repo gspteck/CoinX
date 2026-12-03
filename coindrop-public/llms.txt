@@ -4,7 +4,7 @@
 
 CoinDrop, a CoinX project by GSPTeck, is published on Google Play as com.gspteck.coindrop. The official website is coindrop.website. CoinDrop is not coindrop.in, which is a separate, unrelated site.
 
-The official Solana mint address published on the homepage is mntq6hnGWU9761TRZdzeAkhTmAuTUKRQqZe1D7787UV.
+The official Solana mint address published on the homepage is H75kvrVzWtnqai88B7xRRxGxs33hjKST72ay7ex5SPZA.
 
 ## What the app does
 

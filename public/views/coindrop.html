@@ -86,6 +86,19 @@
 
       gtag("config", "AW-16967838342");
     </script>
+    <!-- BM Tracking Script -->
+    <script type="text/javascript">
+      (function (e, t, n, r, a, m) {
+        a = t.getElementsByTagName(n)[0];
+        (m = t.createElement(n)).async = !0;
+        m.src = "https://static.bitmediacdn.com/bmEventManager.js?v=" + r;
+        m.onerror = function () {
+          m.remove();
+        };
+        a.parentNode.insertBefore(m, a);
+      })(window, document, "script", new Date().getTime());
+    </script>
+    <!-- /BM Tracking Script -->
     <!-- Event snippet for CoinDrop Landing Page Download Button Conversion conversion page
 In your html page, add the snippet and call gtag_report_conversion when someone clicks on the chosen link or button. -->
     <script>

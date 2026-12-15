@@ -74,19 +74,17 @@ const SITES = {
   },
   cointrade: {
     key: "cointrade",
-    // Landing that answers even when cointrade.website is not connected.
-    baseUrl: "https://cointradeapp.web.app",
+    baseUrl: "https://cointrade.website",
     collection: "cointradePages",
-    canonicalHosts: [
-      "cointradeapp.web.app",
-      "cointradeapp.firebaseapp.com",
-      "cointrade.website",
-      "www.cointrade.website",
-    ],
+    canonicalHosts: ["cointrade.website"],
     mediaPrefix: "cointrade-media",
     richAdsSiteId: "",
     name: "CoinTrade",
-    altHosts: ["cointradeapp.web.app", "cointradeapp.firebaseapp.com"],
+    altHosts: [
+      "www.cointrade.website",
+      "cointradeapp.web.app",
+      "cointradeapp.firebaseapp.com",
+    ],
   },
 };
 const DEFAULT_SITE = SITES.coindrop;
@@ -276,9 +274,7 @@ ${items}
 /** Request host without port (prefers X-Forwarded-Host from Firebase Hosting). */
 function isCanonicalPublishedHost(host, site) {
   const s = site || DEFAULT_SITE;
-  if (s.canonicalHosts.includes(host)) return true;
-  if (s.key === "cointrade" && (s.altHosts || []).includes(host)) return true;
-  return false;
+  return s.canonicalHosts.includes(host);
 }
 
 /** Absolute canonical URL for a clean path (e.g. "/" or "/my-slug"). */
@@ -293,12 +289,6 @@ function publishedCanonicalUrl(cleanPath, site) {
 
 function redirectToPublishedCanonical(res, cleanPath, site) {
   const location = publishedCanonicalUrl(cleanPath, site);
-  // CoinTrade must not pin a redirect. A cached 301 previously sent this site to CoinDrop.
-  if (site && site.key === "cointrade") {
-    res.set("Cache-Control", "no-store");
-    res.redirect(302, location);
-    return;
-  }
   res.set("Cache-Control", "public, max-age=3600");
   res.redirect(301, location);
 }

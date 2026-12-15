@@ -89,7 +89,17 @@
     <!-- Event snippet for CoinDrop Landing Page Download Button Conversion conversion page
 In your html page, add the snippet and call gtag_report_conversion when someone clicks on the chosen link or button. -->
     <script>
+      function bm_report_conversion() {
+        window.BMDataLayer = window.BMDataLayer || [];
+        window.BMDataLayer.push({
+          conversionID: "6b21891f83128c1540d55f50",
+          eventId: "coindrop-google",
+          event: "conversion",
+          eventValue: "{ConversionValueUSD}",
+        });
+      }
       function gtag_report_conversion(url) {
+        bm_report_conversion();
         var callback = function () {
           if (typeof url != "undefined") {
             window.location = url;

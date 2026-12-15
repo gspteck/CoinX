@@ -7,7 +7,7 @@ CoinX is GSPTeck's crypto projects hub. This repo serves four Firebase Hosting s
 | CoinX hub | https://coinx.gspteck.com/ | `main` | `public/` |
 | CoinDrop | https://coindrop.website/ | `coindrop` | `coindrop-public/` |
 | Swappr | https://swappr.website/ | `swappr` | `swappr-public/` |
-| CoinTrade | https://cointrade.website/ (did not respond over HTTPS on 14 Dec 2026) | `cointrade` | `cointrade-public/` |
+| CoinTrade | https://cointrade.website/ | `cointrade` | `cointrade-public/` |
 
 Published posts are stored in Firestore (one collection per site) and served by Cloud Functions.
 
@@ -33,9 +33,9 @@ Top posts aren't available yet: in both the last 28 days (15 Nov – 12 Dec 2026
 
 Top posts aren't available yet: in both the last 28 days (15 Nov – 12 Dec 2026) and the 12 months to 4 Dec 2026, Search Console recorded impressions only for the homepage.
 
-### CoinTrade
+### CoinTrade: https://cointrade.website/
 
-No Search Console page data, and https://cointrade.website/ failed the HTTPS connection check on 14 Dec 2026, so no links are listed.
+Top posts aren't available yet. Search Console page data was empty while the custom domain SSL was still provisioning (cert issued 14 Dec 2026).
 
 ## Publishing
 

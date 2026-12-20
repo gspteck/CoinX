@@ -1,5 +1,4 @@
 # CoinX main site robots.txt
-# Note: Published CoinDrop pages now live on the dedicated coindrop site (coindropapp).
 
 User-agent: *
 Allow: /

@@ -4,7 +4,7 @@ This file tells automated agents how to use coindrop.website.
 
 ## Contact
 
-This site does not publish a contact email on its homepage or footer. CoinDrop is a CoinX project by GSPTeck; the studio site is https://gspteck.com/. Do not invent a support address for this site.
+This site does not publish a contact email on its homepage or footer. CoinDrop is built by GSPTeck; the studio site is https://gspteck.com/. Do not invent a support address for this site.
 
 ## Services
 

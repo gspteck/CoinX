@@ -1,12 +1,11 @@
 # CoinX
 
-> CoinX is GSPTeck's crypto projects hub, home of CoinDrop and Swappr, two free Android apps, plus plain-English guides on crypto exchanges, wallets and safety.
+> CoinX is GSPTeck's crypto projects hub, home of Swappr and CoinTrade, plus plain-English guides on crypto exchanges, wallets and safety.
 
 coinx.gspteck.com is run by GSPTeck, giosaia's indie app studio. CoinX is not an exchange. It holds no balances, takes no deposits and promises no returns. It is not the Indonesian exchange Coinx (coinx.co.id) and not the exchange CoinEx.
 
 ## Featured projects
 
-- [CoinDrop](https://coindrop.website): free Android app for crypto airdrops, community tasks and daily rewards (Google Play: com.gspteck.coindrop). Also presented on this site at https://coinx.gspteck.com/coindrop
 - [Swappr](https://swappr.website): free Android app to swap one crypto coin for another (Google Play: com.gspteck.swappr). Also presented on this site at https://coinx.gspteck.com/swappr
 
 ## Official pages

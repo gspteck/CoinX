@@ -2,7 +2,7 @@
 
 > CoinDrop is a free Android app for earning crypto daily: claim airdrop rewards with one tap, complete simple tasks, refer friends and unlock Premium perks. Not coindrop.in.
 
-CoinDrop, a CoinX project by GSPTeck, is published on Google Play as com.gspteck.coindrop. The official website is coindrop.website. CoinDrop is not coindrop.in, which is a separate, unrelated site.
+CoinDrop, by GSPTeck, is published on Google Play as com.gspteck.coindrop. The official website is coindrop.website. CoinDrop is not coindrop.in, which is a separate, unrelated site.
 
 The official Solana mint address published on the homepage is H75kvrVzWtnqai88B7xRRxGxs33hjKST72ay7ex5SPZA.
 
@@ -24,5 +24,4 @@ The official Solana mint address published on the homepage is H75kvrVzWtnqai88B7
 - [5 rules for free token opportunities](https://coindrop.website/free-token-opportunities-in-cryptocurrency)
 - [Sitemap](https://coindrop.website/sitemap)
 - [Google Play listing](https://play.google.com/store/apps/details?id=com.gspteck.coindrop)
-- [CoinX hub](https://coinx.gspteck.com/)
 - [GSPTeck](https://gspteck.com/)

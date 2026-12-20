@@ -125,10 +125,6 @@
       ],
       "rewrites": [
         {
-          "source": "/coindrop",
-          "destination": "/views/coindrop.html"
-        },
-        {
           "source": "/swappr",
           "destination": "/views/swappr.html"
         },

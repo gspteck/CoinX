@@ -27,7 +27,13 @@
     <meta name="twitter:image" content="https://cointrade.website/assets/cointrade/logo.png" />
     <link rel="icon" type="image/png" href="/assets/cointrade/logo.png" />
     <link rel="apple-touch-icon" href="/assets/cointrade/logo.png" />
-    <link rel="stylesheet" href="/stylesheets/cointradestyle.css?v=20261130" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/stylesheets/cointradestyle.css?v=20261220" />
     <script>
       function gtag_report_conversion(url) {
         var callback = function () {
@@ -117,10 +123,12 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/">Coin<span>Trade</span></a>
-      <div class="header-links">
-        <a class="quiet" href="https://coinx.gspteck.com/">A CoinX project</a>
-        <a class="cta" href="https://play.google.com/store/apps/details?id=com.gspteck.cointrade" onclick="gtag_report_conversion()">Get the app</a>
+      <div class="site-header-inner">
+        <a class="brand" href="/">Coin<span>Trade</span></a>
+        <div class="header-links">
+          <a class="quiet" href="https://coinx.gspteck.com/">A CoinX project</a>
+          <a class="cta" href="https://play.google.com/store/apps/details?id=com.gspteck.cointrade" onclick="gtag_report_conversion()">Get the app</a>
+        </div>
       </div>
     </header>
 
@@ -180,7 +188,7 @@
               <h3>The last minute, not a long chart.</h3>
               <p>The graph is the current session. The percent is measured from the first live price in that minute, so each coin has its own line.</p>
             </div>
-            <img src="/assets/cointrade/1.png" width="220" height="391" alt="Live Bitcoin price and a one-minute chart in CoinTrade" />
+            <img src="/assets/cointrade/markets.png" width="220" height="220" loading="lazy" decoding="async" alt="CoinTrade live markets picker with crypto coins and US stocks" />
           </article>
           <article class="benefit reverse">
             <div>
@@ -249,13 +257,15 @@
 
       <div class="wrap">
         <div class="close">
-          <h2>Make the next call.</h2>
-          <p>Free on Android. One minute, one direction, play money only.</p>
+          <div>
+            <h2>Make the next call.</h2>
+            <p>Free on Android. One minute, one direction, play money only.</p>
+          </div>
           <a class="cta" href="https://play.google.com/store/apps/details?id=com.gspteck.cointrade" onclick="gtag_report_conversion()">Get CoinTrade free</a>
         </div>
       </div>
 
-      <section class="articles">
+<!--IF_ARTICLES-->      <section class="articles">
         <div class="wrap">
           <h2>Latest articles</h2>
           <ul>
@@ -264,12 +274,13 @@
           <p><a href="https://cointrade.website/blog">Browse all <!--ARTICLE_COUNT--> articles</a></p>
         </div>
       </section>
+<!--/IF_ARTICLES-->
     </main>
 
     <footer class="wrap site-footer">
       <p>A <a href="https://coinx.gspteck.com/">CoinX</a> project by <a href="https://gspteck.com">GSPTeck</a>.</p>
       <p>
-        <a href="https://gspteck.com/policy.md">Privacy</a>
+        <a href="https://gspteck.com/policy">Privacy</a>
         · <a href="https://cointrade.website/blog">Articles</a>
         · <a href="https://cointrade.website/sitemap">Sitemap</a>
       </p>

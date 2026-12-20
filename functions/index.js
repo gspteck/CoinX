@@ -638,7 +638,7 @@ const HTML_SITEMAP_LABELS = {
 // Where the "Sitemap" link goes in each homepage footer (templates are unchanged on disk).
 const HOME_SITEMAP_LINK = {
   "coinx": { marker: "<footer>", anchor: '<a href="https://coinx.gspteck.com/blog">All articles</a>', insert: (href) => `\n        &middot; <a href="${href}">Sitemap</a>` },
-  "coindrop": { marker: '<h4 id="credits">', anchor: '<a href="https://coindrop.website/blog">All articles</a>', insert: (href) => ` &middot; <a href="${href}">Sitemap</a>` },
+  "coindrop": { marker: '<footer id="credits">', anchor: '<a href="https://coindrop.website/blog">All articles</a>', insert: (href) => ` &middot; <a href="${href}">Sitemap</a>` },
   "swappr": { marker: '<footer class="site">', anchor: '<a href="https://swappr.website/blog">Blog</a>', insert: (href) => `\n          <a href="${href}">Sitemap</a>` },
 };
 function withSitemapFooterLink(html, kind, site) {
@@ -862,7 +862,13 @@ function stripExpiredBlocks(html, now = new Date()) {
 function buildHomeHtml(index, site) {
   const tpl = getHomeTemplate(site);
   if (!tpl) return null;
-  return stripExpiredBlocks(tpl)
+  let html = stripExpiredBlocks(tpl);
+  if (!index || index.length === 0) {
+    html = html.replace(/<!--IF_ARTICLES-->[\s\S]*?<!--\/IF_ARTICLES-->\n?/g, "");
+  } else {
+    html = html.replace(/<!--\/?IF_ARTICLES-->\n?/g, "");
+  }
+  return html
     .replace("<!--LATEST_ARTICLES_ITEMS-->", buildLatestArticleItems(index))
     .replace(/<!--ARTICLE_COUNT-->/g, String(index.length));
 }

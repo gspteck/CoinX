@@ -17,7 +17,7 @@
 
     <meta
       name="description"
-      content="CoinDrop is a free Android app by GSPTeck for claiming daily airdrop rewards with one tap, completing simple tasks, and referring friends. Not coindrop.in."
+      content="CoinDrop is an Android app by GSPTeck for claiming daily airdrop rewards with one tap, completing simple tasks, and referring friends. Not coindrop.in."
     />
     <meta
       name="keywords"
@@ -49,7 +49,7 @@
     />
     <meta
       property="og:description"
-      content="CoinDrop is a free Android app by GSPTeck for claiming daily airdrop rewards, completing simple tasks, and referring friends on Solana."
+      content="CoinDrop is an Android app by GSPTeck for claiming daily airdrop rewards, completing simple tasks, and referring friends on Solana."
     />
     <meta property="og:url" content="https://coindrop.website/" />
     <meta
@@ -88,37 +88,109 @@
     />
     <link rel="apple-touch-icon" href="/assets/opt/coindrop_logo-192.a944b448.png" />
 
+    <!-- BM Tracking Script -->
+    <script type="text/javascript">
+      (function (e, t, n, r, a, m) {
+        a = t.getElementsByTagName(n)[0];
+        (m = t.createElement(n)).async = !0;
+        m.src = "https://static.bitmediacdn.com/bmEventManager.js?v=" + r;
+        m.onerror = function () {
+          m.remove();
+        };
+        a.parentNode.insertBefore(m, a);
+      })(window, document, "script", new Date().getTime());
+    </script>
+    <!-- /BM Tracking Script -->
     <!-- Conversion tracking -->
     <script>
       function bm_report_conversion() {
-        window.bmq = window.bmq || [];
-        window.bmq.push({
+        window.BMDataLayer = window.BMDataLayer || [];
+        window.BMDataLayer.push({
+          conversionID: "6b21891f83128c1540d55f50",
+          eventId: "coindrop-google",
           event: "conversion",
           eventValue: "0.30",
         });
       }
-      function gtag_report_conversion(url) {
-        bm_report_conversion();
-        var callback = function () {
-          if (typeof url != "undefined") {
-            window.location = url;
-          }
-        };
-        gtag("event", "conversion", {
-          send_to: "AW-16967838342/nnhRCM6dnbcaEIbV8po_",
-          event_callback: callback,
+
+      // Ad attribution from the landing URL, forwarded to Google Play as the install referrer.
+      window.cdAttribution = (function () {
+        var params = new URLSearchParams(window.location.search);
+        var out = {};
+        var clickId = params.get("clickID") || params.get("click_id");
+        if (clickId) out.clickID = clickId;
+        ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+          var v = params.get(k);
+          if (v) out[k] = v;
         });
-        return false;
+        return out;
+      })();
+
+      function cd_play_referrer() {
+        var a = window.cdAttribution;
+        var parts = Object.keys(a).map(function (k) {
+          return encodeURIComponent(k) + "=" + encodeURIComponent(a[k]);
+        });
+        return parts.length ? "&referrer=" + encodeURIComponent(parts.join("&")) : "";
       }
+
+      // GA4 (Firebase Analytics) events wait here until the SDK has loaded.
+      window.cdGaQueue = window.cdGaQueue || [];
+      function cd_log_event(name, params) {
+        if (window.cdAnalytics && window.cdLogEvent) {
+          try {
+            window.cdLogEvent(window.cdAnalytics, name, params);
+          } catch (e) {}
+        } else {
+          window.cdGaQueue.push([name, params]);
+        }
+      }
+
+      function cd_report_play_click(el) {
+        bm_report_conversion();
+        var a = window.cdAttribution;
+        cd_log_event("play_store_click", {
+          link_url: el && el.href ? el.href : "",
+          button_label: el ? (el.textContent || "").replace(/\s+/g, " ").trim() : "",
+          utm_source: a.utm_source || "",
+          utm_campaign: a.utm_campaign || "",
+          has_click_id: a.clickID ? "yes" : "no",
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var extra = cd_play_referrer();
+        if (!extra) return;
+        document.querySelectorAll('a.play-btn[href^="https://play.google.com/store/apps/details"]').forEach(function (el) {
+          if (el.href.indexOf("referrer=") === -1) el.href = el.href + extra;
+        });
+      });
     </script>
 
-    <script>
-      // Analytics/ads tags load after first interaction or 3.5s after load (keeps them off the critical path).
-      window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-      gtag("js",new Date());gtag("config","AW-16967838342");
-      (function(){var d=false;function go(){if(d)return;d=true;var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=AW-16967838342";document.head.appendChild(s);var c={ apiKey: "AIzaSyCeT7kG8_F5ICzYkVoFVWFCQ7WeofjyQZY", authDomain: "coinx-c08b6.firebaseapp.com", databaseURL: "https://coinx-c08b6-default-rtdb.firebaseio.com", projectId: "coinx-c08b6", storageBucket: "coinx-c08b6.firebasestorage.app", messagingSenderId: "533685430180", appId: "1:533685430180:web:5344b59d05aae642b54331", measurementId: "G-9E3K1P2H67", };var b="https://www.gstatic.com/firebasejs/12.19.0/";Promise.all([import(b+"firebase-app.js"),import(b+"firebase-analytics.js")]).then(function(m){m[1].getAnalytics(m[0].initializeApp(c));}).catch(function(){});}
-      ["pointerdown","keydown","touchstart","scroll"].forEach(function(e){addEventListener(e,go,{once:true,passive:true});});
-      addEventListener("load",function(){setTimeout(go,3500);});})();
+    <!-- Firebase App + Google Analytics (loads immediately) -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+      import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCeT7kG8_F5ICzYkVoFVWFCQ7WeofjyQZY",
+        authDomain: "coinx-c08b6.firebaseapp.com",
+        databaseURL: "https://coinx-c08b6-default-rtdb.firebaseio.com",
+        projectId: "coinx-c08b6",
+        storageBucket: "coinx-c08b6.firebasestorage.app",
+        messagingSenderId: "533685430180",
+        appId: "1:533685430180:web:5344b59d05aae642b54331",
+        measurementId: "G-9E3K1P2H67",
+      };
+
+      try {
+        const analytics = getAnalytics(initializeApp(firebaseConfig));
+        window.cdAnalytics = analytics;
+        window.cdLogEvent = logEvent;
+        (window.cdGaQueue || []).splice(0).forEach(function (item) {
+          logEvent(analytics, item[0], item[1]);
+        });
+      } catch (e) {}
     </script>
 
     <!-- JSON-LD Structured Data: Mobile Application + Organization -->
@@ -139,7 +211,7 @@
               "https://coindrop.website/assets/coindrop/coindrop_store_screenshot.png",
               "https://coindrop.website/assets/coindrop/coindrop_membership_screenshot.png"
             ],
-            "description": "Free Android app by GSPTeck for claiming daily airdrop rewards, completing simple tasks, and referring friends on Solana.",
+            "description": "Android app by GSPTeck for claiming daily airdrop rewards, completing simple tasks, and referring friends on Solana.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -154,7 +226,7 @@
               {
                 "@type": "Question",
                 "name": "What is CoinDrop?",
-                "acceptedAnswer": { "@type": "Answer", "text": "CoinDrop is a free Android app by GSPTeck where you press a button to claim daily rewards, complete simple tasks, contribute to development, and refer friends. An optional Premium membership adds higher button rewards, secondary tokens, and unlimited energy." }
+                "acceptedAnswer": { "@type": "Answer", "text": "CoinDrop is an Android app by GSPTeck where you press a button to claim daily rewards, complete simple tasks, contribute to development, and refer friends. A VIP membership adds higher button rewards, secondary tokens, and unlimited energy." }
               },
               {
                 "@type": "Question",
@@ -207,10 +279,10 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="hero-kicker">Free Android App on Solana</p>
+            <p class="hero-kicker">Android App on Solana</p>
             <h1 id="hero-title">Claim daily $DROP rewards with simple tasks on Android</h1>
             <p id="home-intro" class="hero-lead">
-              CoinDrop is a free Android app by GSPTeck. Press the daily button to claim $DROP rewards, complete short tasks, contribute to development, or refer friends. Optional Premium adds higher button rewards, secondary tokens, and unlimited energy.
+              CoinDrop is an Android app by GSPTeck. Press the daily button to claim $DROP rewards, complete short tasks, contribute to development, or refer friends. VIP membership adds higher button rewards, secondary tokens, and unlimited energy.
             </p>
             <div class="hero-cta-row">
               <a
@@ -218,12 +290,12 @@
                 href="https://play.google.com/store/apps/details?id=com.gspteck.coindrop"
                 target="_blank"
                 rel="noopener"
-                onclick="gtag_report_conversion()"
+                onclick="cd_report_play_click(this)"
               >
                 <svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
                 Get CoinDrop on Google Play
               </a>
-              <a class="play-btn secondary" href="#membership">Compare Free &amp; Premium</a>
+              <a class="play-btn secondary" href="#membership">Compare Free &amp; VIP</a>
             </div>
             <p id="free-token-note" class="hero-note">
               Before you chase any free token, read <a href="https://coindrop.website/free-token-opportunities-in-cryptocurrency">5 rules for free token opportunities</a>.
@@ -240,7 +312,7 @@
               height="450"
               loading="lazy"
               decoding="async"
-              alt="CoinDrop membership screen comparing Free and Premium tiers"
+              alt="CoinDrop membership screen comparing Free and VIP tiers"
             />
             <img
               id="home-screenshot"
@@ -335,16 +407,16 @@
 
           <div class="features-summary">
             <ul>
-              <li>Free Android app on Google Play published by GSPTeck.</li>
+              <li>Android app on Google Play published by GSPTeck.</li>
               <li>Daily one-tap button claims, short tasks, development feedback, and referrals.</li>
-              <li>Optional Premium tier adds 100x button rewards, secondary tokens, and unlimited energy.</li>
+              <li>VIP membership adds 100x button rewards, secondary tokens, and unlimited energy.</li>
             </ul>
             <a
               class="play-btn"
               href="https://play.google.com/store/apps/details?id=com.gspteck.coindrop"
               target="_blank"
               rel="noopener"
-              onclick="gtag_report_conversion()"
+              onclick="cd_report_play_click(this)"
             >
               Install free on Android
             </a>
@@ -372,7 +444,7 @@
                 href="https://play.google.com/store/apps/details?id=com.gspteck.coindrop"
                 target="_blank"
                 rel="noopener"
-                onclick="gtag_report_conversion()"
+                onclick="cd_report_play_click(this)"
               >
                 Start with Free on Android
               </a>
@@ -380,7 +452,7 @@
 
             <div class="plan-card premium">
               <span class="plan-tag">Optional upgrade</span>
-              <h3>Premium</h3>
+              <h3>VIP</h3>
               <ul>
                 <li><strong>100x</strong> button click rewards.</li>
                 <li>Earn secondary tokens in the app.</li>
@@ -391,9 +463,9 @@
                 href="https://play.google.com/store/apps/details?id=com.gspteck.coindrop"
                 target="_blank"
                 rel="noopener"
-                onclick="gtag_report_conversion()"
+                onclick="cd_report_play_click(this)"
               >
-                See Premium in the app
+                See VIP in the app
               </a>
             </div>
           </div>
@@ -407,7 +479,7 @@
           <div class="faq-grid">
             <div class="faq-item">
               <h3>What is CoinDrop?</h3>
-              <p>CoinDrop is a free Android app by GSPTeck where you press a button to claim daily rewards, complete simple tasks, contribute to development, and refer friends. An optional Premium membership adds higher button rewards, secondary tokens, and unlimited energy.</p>
+              <p>CoinDrop is an Android app by GSPTeck where you press a button to claim daily rewards, complete simple tasks, contribute to development, and refer friends. A VIP membership adds higher button rewards, secondary tokens, and unlimited energy.</p>
             </div>
             <div class="faq-item">
               <h3>Is CoinDrop the same as coindrop.in?</h3>
@@ -421,7 +493,7 @@
       <section id="latest-articles" class="section" aria-labelledby="articles-heading">
         <div class="wrap">
           <h2 id="articles-heading">Latest articles</h2>
-          <p class="section-intro">Start here: <a href="https://coindrop.website/airdrop-safety-guide-hub-2026">Airdrop safety guide</a> &middot; <a href="https://coindrop.website/ways-to-earn-crypto-guide-hub-2026">Ways to earn crypto</a></p>
+          <p class="section-intro">Start here: <a href="https://coindrop.website/airdrop-safety-guide-hub-2026">Airdrop safety guide</a> &middot; <a href="https://coindrop.website/ways-to-earn-crypto-guide-hub-2026">Crypto rewards guides</a></p>
           <ul class="articles-list">
 <!--LATEST_ARTICLES_ITEMS-->
           </ul>

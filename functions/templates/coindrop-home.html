@@ -117,11 +117,12 @@
       window.cdAttribution = (function () {
         var params = new URLSearchParams(window.location.search);
         var out = {};
+        function cap(v) { return Array.from(v).slice(0, 100).join(""); }
         var clickId = params.get("clickID") || params.get("click_id");
-        if (clickId) out.clickID = clickId;
+        if (clickId) out.clickID = cap(clickId);
         ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
           var v = params.get(k);
-          if (v) out[k] = v;
+          if (v) out[k] = cap(v);
         });
         return out;
       })();
@@ -146,7 +147,31 @@
         }
       }
 
+      function cd_apply_play_referrer(el) {
+        if (!el) return;
+        var href = el.getAttribute("href") || "";
+        if (href.indexOf("https://play.google.com/store/apps/details") !== 0) return;
+        var extra = cd_play_referrer();
+        if (extra && !new URL(el.href).searchParams.has("referrer")) {
+          el.setAttribute("href", href + extra);
+        }
+      }
+
+      function cd_apply_play_referrers() {
+        document.querySelectorAll('a.play-btn[href^="https://play.google.com/store/apps/details"]').forEach(cd_apply_play_referrer);
+      }
+
+      // Also cover clicks, middle clicks and context menus before navigation.
+      ["click", "auxclick", "contextmenu"].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+          var t = e.target;
+          var link = t && t.closest ? t.closest('a.play-btn[href^="https://play.google.com/store/apps/details"]') : null;
+          if (link) cd_apply_play_referrer(link);
+        }, true);
+      });
+
       function cd_report_play_click(el) {
+        cd_apply_play_referrer(el);
         bm_report_conversion();
         var a = window.cdAttribution;
         cd_log_event("play_store_click", {
@@ -158,19 +183,12 @@
         });
       }
 
-      document.addEventListener("DOMContentLoaded", function () {
-        var extra = cd_play_referrer();
-        if (!extra) return;
-        document.querySelectorAll('a.play-btn[href^="https://play.google.com/store/apps/details"]').forEach(function (el) {
-          if (el.href.indexOf("referrer=") === -1) el.href = el.href + extra;
-        });
-      });
+      document.addEventListener("DOMContentLoaded", cd_apply_play_referrers);
     </script>
 
     <!-- Firebase App + Google Analytics (loads immediately) -->
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-      import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js";
+    <script>
+      (function () {
 
       const firebaseConfig = {
         apiKey: "AIzaSyCeT7kG8_F5ICzYkVoFVWFCQ7WeofjyQZY",
@@ -183,14 +201,20 @@
         measurementId: "G-9E3K1P2H67",
       };
 
-      try {
-        const analytics = getAnalytics(initializeApp(firebaseConfig));
-        window.cdAnalytics = analytics;
-        window.cdLogEvent = logEvent;
-        (window.cdGaQueue || []).splice(0).forEach(function (item) {
-          logEvent(analytics, item[0], item[1]);
-        });
-      } catch (e) {}
+      Promise.all([
+        import("https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js"),
+      ]).then(function (m) {
+        try {
+          const analytics = m[1].getAnalytics(m[0].initializeApp(firebaseConfig));
+          window.cdAnalytics = analytics;
+          window.cdLogEvent = m[1].logEvent;
+          (window.cdGaQueue || []).splice(0).forEach(function (item) {
+            m[1].logEvent(analytics, item[0], item[1]);
+          });
+        } catch (e) {}
+      }).catch(function () {});
+      })();
     </script>
 
     <!-- JSON-LD Structured Data: Mobile Application + Organization -->
@@ -294,7 +318,7 @@
               >
                 <svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
                 Get CoinDrop on Google Play
-              </a>
+              </a><script>cd_apply_play_referrers();</script>
               <a class="play-btn secondary" href="#membership">Compare Free &amp; VIP</a>
             </div>
             <p id="free-token-note" class="hero-note">
@@ -419,7 +443,7 @@
               onclick="cd_report_play_click(this)"
             >
               Install free on Android
-            </a>
+            </a><script>cd_apply_play_referrers();</script>
           </div>
         </div>
       </section>
@@ -447,7 +471,7 @@
                 onclick="cd_report_play_click(this)"
               >
                 Start with Free on Android
-              </a>
+              </a><script>cd_apply_play_referrers();</script>
             </div>
 
             <div class="plan-card premium">
@@ -466,7 +490,7 @@
                 onclick="cd_report_play_click(this)"
               >
                 See VIP in the app
-              </a>
+              </a><script>cd_apply_play_referrers();</script>
             </div>
           </div>
         </div>
